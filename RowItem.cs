@@ -1,4 +1,4 @@
-public class PortfolioItem
+public class RowItem
 {
     public string Symbol { get; set; } = string.Empty;
     public double Amount { get; set; }

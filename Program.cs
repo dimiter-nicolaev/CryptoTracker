@@ -46,13 +46,19 @@ async Task<Dictionary<string, double>> GetMarketPrices(HttpClient http)
 }
 
 
-PortfolioResult CalculatePortfolio(List<PortfolioItem> portfolioItems, Dictionary<string, double> prices)
+PortfolioResult CalculatePortfolio(List<RowItem> rowItems, Dictionary<string, double> currentPrices)
 {
-    var result = new PortfolioResult();
-    
-    foreach (var item in portfolioItems)
+    PortfolioResult result = new ();
+
+    if(currentPrices == null || currentPrices.Count == 0)
     {
-        double currentPrice = prices.GetValueOrDefault(item.Symbol.ToUpper(), 0.0);
+        LogOperation("No current prices available for calculation.");
+        return result;
+    }
+    
+    foreach (var item in rowItems)
+    {
+        double currentPrice = currentPrices.GetValueOrDefault(item.Symbol.ToUpper(), 0.0);
         
         double initialVal = item.Amount * item.InitialPrice;
         double currentVal = item.Amount * currentPrice;
@@ -64,7 +70,7 @@ PortfolioResult CalculatePortfolio(List<PortfolioItem> portfolioItems, Dictionar
         result.InitialTotal += initialVal;
         result.CurrentTotal += currentVal;
 
-        result.Items.Add(new ItemResult
+        result.Items.Add(new ()
         {
             Symbol = item.Symbol,
             Amount = item.Amount,
@@ -76,7 +82,9 @@ PortfolioResult CalculatePortfolio(List<PortfolioItem> portfolioItems, Dictionar
     }
 
     if (result.InitialTotal > 0)
+    {
         result.TotalChangePercent = ((result.CurrentTotal - result.InitialTotal) / result.InitialTotal) * 100;
+    }
 
     return result;
 }
@@ -85,11 +93,14 @@ PortfolioResult CalculatePortfolio(List<PortfolioItem> portfolioItems, Dictionar
 
 app.MapPost("/api/upload", async (IFormFile file, IHttpClientFactory httpClientFactory) =>
 {
-    if (file == null || file.Length == 0) return Results.BadRequest("No file uploaded.");
+    if (file == null || file.Length == 0) 
+    {
+        return Results.BadRequest("No file uploaded.");
+    }
 
     LogOperation($"File upload received: {file.FileName}");
     
-    var portfolioItems = new List<PortfolioItem>();
+    var rowItems = new List<RowItem>();
 
     using (var reader = new StreamReader(file.OpenReadStream()))
     {
@@ -105,7 +116,7 @@ app.MapPost("/api/upload", async (IFormFile file, IHttpClientFactory httpClientF
 
                 if (rowParts.Length == 3)
                 {
-                    portfolioItems.Add(new PortfolioItem
+                    rowItems.Add(new ()
                     {
                         Amount = double.Parse(rowParts[0], CultureInfo.InvariantCulture),
                         Symbol = rowParts[1].Trim().ToUpper(),
@@ -121,15 +132,20 @@ app.MapPost("/api/upload", async (IFormFile file, IHttpClientFactory httpClientF
     }
 
     var prices = await GetMarketPrices(httpClientFactory.CreateClient());
-    var calcResult = CalculatePortfolio(portfolioItems, prices);
+    var calcResult = CalculatePortfolio(rowItems, prices);
     
     LogOperation("Portfolio calculated from file.");
     return Results.Ok(calcResult);
 }).DisableAntiforgery();
 
 
-app.MapPost("/api/refresh", async ([FromBody] List<PortfolioItem> items, IHttpClientFactory httpClientFactory) =>
+app.MapPost("/api/refresh", async ([FromBody] List<RowItem> items, IHttpClientFactory httpClientFactory) =>
 {
+    if(items == null)
+    {
+        return Results.BadRequest("No portfolio data provided.");
+    }
+
     LogOperation("Refreshing portfolio data...");
     var prices = await GetMarketPrices(httpClientFactory.CreateClient());
     var calcResult = CalculatePortfolio(items, prices);

@@ -23,12 +23,6 @@
         <button onclick="uploadFile()">Upload & Calculate</button>
     </div>
 
-    <div class="summary">
-        <div>Initial Value: <span id="totalInitial">$0.00</span></div>
-        <div>Current Value: <span id="totalCurrent">$0.00</span></div>
-        <div>Total Change: <span id="totalChange">0.00%</span></div>
-    </div>
-
     <table id="resultTable">
         <thead>
             <tr>
@@ -44,8 +38,12 @@
             <tr><td colspan="6">Upload a file to begin.</td></tr>
         </tbody>
     </table>
+    <div class="summary">
+        <div>Total Initial: <span id="totalInitial">$0.00</span></div>
+        <div>Total Current: <span id="totalCurrent">$0.00</span></div>
+        <div>Total Change %: <span id="totalChange" class="">0.00%</span></div>
 </div>
-
+ 
 
 </body>
 </html>

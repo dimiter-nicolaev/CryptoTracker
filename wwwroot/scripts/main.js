@@ -42,7 +42,7 @@
     }
 
     function renderData(data) {
-        currentPortfolio = data.originalData; 
+        currentPortfolio = data.importedItems; 
 
         document.getElementById('totalInitial').innerText = `$${data.initialTotal.toFixed(2)}`;
         document.getElementById('totalCurrent').innerText = `$${data.currentTotal.toFixed(2)}`;
