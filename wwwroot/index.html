@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crypto Portfolio</title>
+    <link rel="stylesheet" href="styles/style.css"></link>
+    <script src="scripts/main.js" ></script>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>Crypto Portfolio</h1>
+        <div class="timer">
+            Next update: <span id="timer">--</span>s <br>
+            <label>Interval (min): <input type="number" id="intervalInput" value="5" style="width:40px"></label>
+        </div>
+    </div>
+
+    <div>
+        <input type="file" id="fileInput">
+        <button onclick="uploadFile()">Upload & Calculate</button>
+    </div>
+
+    <div class="summary">
+        <div>Initial Value: <span id="totalInitial">$0.00</span></div>
+        <div>Current Value: <span id="totalCurrent">$0.00</span></div>
+        <div>Total Change: <span id="totalChange">0.00%</span></div>
+    </div>
+
+    <table id="resultTable">
+        <thead>
+            <tr>
+                <th>Coin</th>
+                <th>Amount</th>
+                <th>Buy Price</th>
+                <th>Current Price</th>
+                <th>Value</th>
+                <th>Change %</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td colspan="6">Upload a file to begin.</td></tr>
+        </tbody>
+    </table>
+</div>
+
+
+</body>
+</html>
